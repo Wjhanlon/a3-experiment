@@ -1,11 +1,6 @@
 <!doctype html>
 <div style="margin-bottom: 10px">
-  <button id="regen-button">Generate New Chart</button>
-  <select id="chart-type">
-    <option value="stacked">Stacked Bar Chart</option>
-    <option value="bar">Regular Bar Chart</option>
-    <option value="pie">Pie Chart</option>
-  </select>
+  <p id="trial-progress" role = "status"></p>
 </div>
 <div id="container"></div>
 
@@ -46,7 +41,8 @@
   const numGroups = 5;
   const trialsPerType = 20;
   const trialOrder = [];
-  const typeSelect = document.getElementById("chart-type");
+  let trialIndex = 0;
+  const trialProgress = document.getElementById("trial-progress");
 
   // Give each chart type equal number of trials
   for (let repetition = 0; repetition < trialsPerType; repetition++) {
@@ -60,15 +56,16 @@
   console.log("Total trials: " + trialOrder.length);
   console.table(trialOrder);
 
-  document.getElementById("regen-button").addEventListener("click", () => {
-    genVis(numGroups, typeSelect.value);
-  });
+  function showTrial(){
+    // Draw chart type for current trial
+    const chartType = trialOrder[trialIndex];
+    genVis(numGroups, chartType);
 
-  typeSelect.addEventListener("change", () => {
-    genVis(numGroups, typeSelect.value);
-  });
+    // Array indexes start at zero but on the user side it starts at one
+    trialProgress.textContent = "Trial " + (trialIndex + 1) + " of " + trialOrder.length;
+  }
 
-  genVis(numGroups, typeSelect.value);
+  showTrial();
 
   const answerForm = document.getElementById("answer-form");
   const answerInput = document.getElementById("percentage-answer");
