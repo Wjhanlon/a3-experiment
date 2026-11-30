@@ -1,28 +1,29 @@
 <!doctype html>
 <div style="margin-bottom: 10px">
-  <p id="trial-progress" role = "status"></p>
+  <p id="trial-progress" role="status"></p>
 </div>
 <div id="container"></div>
 
 <!-- Gets the percentage estimate -->
- <form id = "answer-form">
-    <label for="percentage-answer">
-        What percentage do you think the smaller marked value represents relative to the larger marked value?
-    </label>
+<form id="answer-form">
+  <label for="percentage-answer">
+    What percentage do you think the smaller marked value represents relative to
+    the larger marked value?
+  </label>
 
-    <input
-        id = "percentage-answer"
-        name = "percentage"
-        type = "number"
-        min = "0"
-        max = "100"
-        step = "any"
-        required
-    />
-    <button id = "next-button" type = "submit" >Next</button>
+  <input
+    id="percentage-answer"
+    name="percentage"
+    type="number"
+    min="0"
+    max="100"
+    step="any"
+    required
+  />
+  <button id="next-button" type="submit">Next</button>
 </form>
 
-<p id = "answer-status" role="status"></p>
+<p id="answer-status" role="status"></p>
 <div style="margin-top: 10px">
   <button id="csv-show">Show CSV</button>
   <button id="csv-copy">Copy CSV</button>
@@ -34,7 +35,7 @@
 
 <script type="module">
   import { genVis } from "./charts.js";
-  import { createRecorder } from "./results.js";
+  import { createRecorder, truePercentOf } from "./results.js";
   import { initCsvExport } from "./export.js";
   import { shuffle } from "https://cdn.jsdelivr.net/npm/d3@7/+esm";
 
@@ -57,7 +58,7 @@
   console.log("Total trials: " + trialOrder.length);
   console.table(trialOrder);
 
-  function showTrial(){
+  function showTrial() {
     // Draw chart type for current trial
     const chartType = trialOrder[trialIndex];
 
@@ -65,10 +66,11 @@
     currentTrial = genVis(numGroups, chartType);
 
     // Console log check
-    console.log("Current trial:", currentTrial)
+    console.log("Current trial:", currentTrial);
 
     // Array indexes start at zero but on the user side it starts at one
-    trialProgress.textContent = "Trial " + (trialIndex + 1) + " of " + trialOrder.length;
+    trialProgress.textContent =
+      "Trial " + (trialIndex + 1) + " of " + trialOrder.length;
   }
 
   showTrial();
@@ -79,6 +81,27 @@
   answerForm.addEventListener("submit", (event) => {
     event.preventDefault();
     const userPercent = answerInput.valueAsNumber;
+
+    if (trialIndex >= trialOrder.length || !answerForm.reportValidity()) return;
+
+    const [first, second] = currentTrial.markedValues;
+    recorder.recordTrial({
+      trialNum: trialIndex + 1,
+      vis: currentTrial.chartType,
+      truePercent: truePercentOf(first, second),
+      reportedPercent: userPercent,
+    });
+
+    trialIndex++;
+    if (trialIndex === trialOrder.length) {
+      answerForm.hidden = true;
+      trialProgress.textContent = `All ${trialOrder.length} trials complete. Download your CSV.`;
+      return;
+    }
+
+    answerForm.reset();
+    showTrial();
+    answerInput.focus();
   });
   // placeholder id until trial flow sets it
   const recorder = createRecorder("test");
