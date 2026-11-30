@@ -84,7 +84,7 @@ export function genVis(numGroups, chartType = "stacked") {
     chart
       .append("g")
       .attr("transform", `translate(${barX - 10}, 0)`)
-      .call(d3.axisLeft(y));
+      .call(d3.axisLeft(y).tickValues([0, 100]));
 
     chart
       .selectAll("rect.segment")
@@ -128,7 +128,7 @@ export function genVis(numGroups, chartType = "stacked") {
     chart
       .append("g")
       .attr("transform", `translate(${padding}, 0)`)
-      .call(d3.axisLeft(y));
+      .call(d3.axisLeft(y).tickValues([0, 100]));
 
     chart
       .selectAll("rect.bar")
