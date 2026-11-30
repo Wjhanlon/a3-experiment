@@ -143,4 +143,7 @@ export function genVis(numGroups, chartType = "stacked") {
       .attr("stroke", shapeStroke)
       .attr("stroke-width", shapeStrokeWidth);
   }
+  return{
+    chartType, values: randData[0]
+  };
 }

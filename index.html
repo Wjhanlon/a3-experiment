@@ -42,6 +42,7 @@
   const trialsPerType = 20;
   const trialOrder = [];
   let trialIndex = 0;
+  let currentTrial;
   const trialProgress = document.getElementById("trial-progress");
 
   // Give each chart type equal number of trials
@@ -59,7 +60,12 @@
   function showTrial(){
     // Draw chart type for current trial
     const chartType = trialOrder[trialIndex];
-    genVis(numGroups, chartType);
+
+    // Keep the trial data when next is clicked
+    currentTrial = genVis(numGroups, chartType);
+
+    // Console log check
+    console.log("Current trial:", currentTrial)
 
     // Array indexes start at zero but on the user side it starts at one
     trialProgress.textContent = "Trial " + (trialIndex + 1) + " of " + trialOrder.length;
