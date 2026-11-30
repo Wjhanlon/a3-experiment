@@ -104,6 +104,6 @@
     answerInput.focus();
   });
   // placeholder id until trial flow sets it
-  const recorder = createRecorder("test");
+  const recorder = createRecorder(crypto.randomUUID());
   initCsvExport(recorder);
 </script>
