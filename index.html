@@ -9,8 +9,19 @@
 </div>
 <div id="container"></div>
 
+<div style="margin-top: 10px">
+  <button id="csv-show">Show CSV</button>
+  <button id="csv-copy">Copy CSV</button>
+  <button id="csv-download">Download CSV</button>
+  <span id="csv-status"></span>
+  <br />
+  <textarea id="csv-output" rows="10" cols="80" readonly></textarea>
+</div>
+
 <script type="module">
   import { genVis } from "./charts.js";
+  import { createRecorder } from "./results.js";
+  import { initCsvExport } from "./export.js";
 
   const numGroups = 5;
   const typeSelect = document.getElementById("chart-type");
@@ -24,4 +35,8 @@
   });
 
   genVis(numGroups, typeSelect.value);
+
+  // placeholder id until trial flow sets it
+  const recorder = createRecorder("test");
+  initCsvExport(recorder);
 </script>
