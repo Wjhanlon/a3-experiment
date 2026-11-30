@@ -43,13 +43,14 @@ export function genData(numGroups, minSize = 2) {
   return [Object.fromEntries(values.map((v, i) => [`group_${i}`, v]))];
 }
 
-const color = d3.scaleOrdinal(d3.schemeTableau10);
+const shapeFill = "#fff";
+const shapeStroke = "#000";
+const shapeStrokeWidth = 1.5;
 const padding = 40;
 
 export function genVis(numGroups, chartType = "stacked") {
   const randData = genData(numGroups);
   const keys = Object.keys(randData[0]);
-  color.domain(keys);
 
   chart.selectAll("*").remove();
 
@@ -77,7 +78,9 @@ export function genVis(numGroups, chartType = "stacked") {
       .attr("width", barWidth)
       .attr("y", (d) => y(d[0][1]))
       .attr("height", (d) => y(d[0][0]) - y(d[0][1]))
-      .attr("fill", (d) => color(d.key));
+      .attr("fill", shapeFill)
+      .attr("stroke", shapeStroke)
+      .attr("stroke-width", shapeStrokeWidth);
   } else if (chartType === "bar") {
     const entries = keys.map((key) => ({ key, value: randData[0][key] }));
 
@@ -112,7 +115,9 @@ export function genVis(numGroups, chartType = "stacked") {
       .attr("y", (d) => y(d.value))
       .attr("width", x.bandwidth())
       .attr("height", (d) => y(0) - y(d.value))
-      .attr("fill", (d) => color(d.key));
+      .attr("fill", shapeFill)
+      .attr("stroke", shapeStroke)
+      .attr("stroke-width", shapeStrokeWidth);
   } else if (chartType === "pie") {
     const entries = keys.map((key) => ({ key, value: randData[0][key] }));
     const radius = Math.min(width, height) / 2 - padding;
@@ -134,8 +139,8 @@ export function genVis(numGroups, chartType = "stacked") {
       .join("path")
       .attr("class", "slice")
       .attr("d", arc)
-      .attr("fill", (d) => color(d.data.key))
-      .attr("stroke", "#fff")
-      .attr("stroke-width", 2);
+      .attr("fill", shapeFill)
+      .attr("stroke", shapeStroke)
+      .attr("stroke-width", shapeStrokeWidth);
   }
 }
