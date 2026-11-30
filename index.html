@@ -41,9 +41,24 @@
   import { genVis } from "./charts.js";
   import { createRecorder } from "./results.js";
   import { initCsvExport } from "./export.js";
+  import { shuffle } from "https://cdn.jsdelivr.net/npm/d3@7/+esm";
 
   const numGroups = 5;
+  const trialsPerType = 20;
+  const trialOrder = [];
   const typeSelect = document.getElementById("chart-type");
+
+  // Give each chart type equal number of trials
+  for (let repetition = 0; repetition < trialsPerType; repetition++) {
+    trialOrder.push("stacked", "bar", "pie");
+  }
+
+  // Randomize at the beginning
+  shuffle(trialOrder);
+
+  // Check the schedule
+  console.log("Total trials: " + trialOrder.length);
+  console.table(trialOrder);
 
   document.getElementById("regen-button").addEventListener("click", () => {
     genVis(numGroups, typeSelect.value);
