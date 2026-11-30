@@ -48,9 +48,26 @@ const shapeStroke = "#000";
 const shapeStrokeWidth = 1.5;
 const padding = 40;
 
+const markRadius = 4;
+const markFill = "#000";
+
+function drawMarks(parent, points) {
+  parent
+    .selectAll("circle.mark")
+    .data(points)
+    .join("circle")
+    .attr("class", "mark")
+    .attr("cx", (d) => d[0])
+    .attr("cy", (d) => d[1])
+    .attr("r", markRadius)
+    .attr("fill", markFill);
+}
+
 export function genVis(numGroups, chartType = "stacked") {
   const randData = genData(numGroups);
   const keys = Object.keys(randData[0]);
+  const markedKeys = d3.shuffle(keys.slice()).slice(0, 2);
+  const markedValues = markedKeys.map((key) => randData[0][key]);
 
   chart.selectAll("*").remove();
 
@@ -81,6 +98,13 @@ export function genVis(numGroups, chartType = "stacked") {
       .attr("fill", shapeFill)
       .attr("stroke", shapeStroke)
       .attr("stroke-width", shapeStrokeWidth);
+
+    drawMarks(
+      chart,
+      stackedSeries
+        .filter((d) => markedKeys.includes(d.key))
+        .map((d) => [barX + barWidth / 2, (y(d[0][0]) + y(d[0][1])) / 2]),
+    );
   } else if (chartType === "bar") {
     const entries = keys.map((key) => ({ key, value: randData[0][key] }));
 
@@ -118,6 +142,13 @@ export function genVis(numGroups, chartType = "stacked") {
       .attr("fill", shapeFill)
       .attr("stroke", shapeStroke)
       .attr("stroke-width", shapeStrokeWidth);
+
+    drawMarks(
+      chart,
+      entries
+        .filter((d) => markedKeys.includes(d.key))
+        .map((d) => [x(d.key) + x.bandwidth() / 2, y(d.value) - 10]),
+    );
   } else if (chartType === "pie") {
     const entries = keys.map((key) => ({ key, value: randData[0][key] }));
     const radius = Math.min(width, height) / 2 - padding;
@@ -133,17 +164,27 @@ export function genVis(numGroups, chartType = "stacked") {
       .append("g")
       .attr("transform", `translate(${width / 2}, ${height / 2})`);
 
+    const arcs = pie(entries);
+
     pieGroup
       .selectAll("path.slice")
-      .data(pie(entries))
+      .data(arcs)
       .join("path")
       .attr("class", "slice")
       .attr("d", arc)
       .attr("fill", shapeFill)
       .attr("stroke", shapeStroke)
       .attr("stroke-width", shapeStrokeWidth);
+    drawMarks(
+      pieGroup,
+      arcs
+        .filter((d) => markedKeys.includes(d.data.key))
+        .map((d) => arc.centroid(d)),
+    );
   }
-  return{
-    chartType, values: randData[0]
+  return {
+    chartType,
+    values: randData[0],
+    markedValues,
   };
 }
