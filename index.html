@@ -9,6 +9,26 @@
 </div>
 <div id="container"></div>
 
+<!-- Gets the percentage estimate -->
+ <form id = "answer-form">
+    <label for="percentage-answer">
+        What percentage do you think the smaller marked value represents relative to the larger marked value?
+    </label>
+
+    <input
+        id = "percentage-answer"
+        name = "percentage"
+        type = "number"
+        min = "0"
+        max = "100"
+        step = "any"
+        required
+    />
+    <button id = "next-button" type = "submit" >Next</button>
+</form>
+
+<p id = "answer-status" role="status"></p>
+
 <script type="module">
   import { genVis } from "./charts.js";
 
@@ -24,4 +44,12 @@
   });
 
   genVis(numGroups, typeSelect.value);
+
+  const answerForm = document.getElementById("answer-form");
+  const answerInput = document.getElementById("percentage-answer");
+
+  answerForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const userPercent = answerInput.valueAsNumber;
+  });
 </script>
