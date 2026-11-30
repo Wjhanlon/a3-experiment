@@ -1,32 +1,34 @@
 <!DOCTYPE html>
 <div style="margin-bottom: 10px;">
-    <button id="regen-btn">Generate New Bar Chart</button>
+    <button id="regen-button">Generate New Chart</button>
+    <select id="chart-type">
+        <option value="stacked">Stacked Bar Chart</option>
+        <option value="bar">Regular Bar Chart</option>
+        <option value="pie">Pie Chart</option>
+    </select>
 </div>
 <div id="container"></div>
-<script type="module">
 
+<script type="module">
 import * as d3 from "https://cdn.jsdelivr.net/npm/d3@7/+esm";
 
-console.log(d3);
-
 const margin = 20;
-const width = 800 - margin;
 const fullWidth = 800;
-const height = 600 - margin;
 const fullHeight = 600;
+const width = fullWidth - margin * 2;
+const height = fullHeight - margin * 2;
 
 const svg = d3.select("#container")
     .append("svg")
         .attr("width", fullWidth)
         .attr("height", fullHeight);
 
-
 const strokeWidthRect = 4;
 svg.append("rect")
-    .attr("x", margin-strokeWidthRect)
-    .attr("y", margin-strokeWidthRect)
-    .attr("width", width-strokeWidthRect)
-    .attr("height", height-strokeWidthRect)
+    .attr("x", margin - strokeWidthRect / 2)
+    .attr("y", margin - strokeWidthRect / 2)
+    .attr("width", width + strokeWidthRect)
+    .attr("height", height + strokeWidthRect)
     .attr("fill", "none")
     .attr("stroke", "#000")
     .attr("stroke-width", strokeWidthRect);
@@ -48,45 +50,106 @@ function genData(numGroups, minSize = 2) {
     return [Object.fromEntries(values.map((v, i) => [`group_${i}`, v]))];
 }
 
-const padding = 30;
-const barWidth = 100;
-const barX = (width - barWidth) / 2;
-
-const y = d3.scaleLinear()
-    .domain([0, 100])
-    .range([height - padding, padding]);
-
 const color = d3.scaleOrdinal(d3.schemeTableau10);
+const padding = 40;
 
-chart.append("g")
-    .attr("transform", `translate(${barX - 10}, 0)`)
-    .call(d3.axisLeft(y))
-
-function genVis(numGroups) {
+function genVis(numGroups, chartType = "stacked") {
     const randData = genData(numGroups);
     const keys = Object.keys(randData[0]);
-    const stackedSeries = d3.stack().keys(keys)(randData);
-
     color.domain(keys);
 
-    chart.selectAll("rect.segment")
-        .data(stackedSeries, d => d.key)
-        .join("rect")
-            .attr("class", "segment")
-            .attr("x", barX)
-            .attr("width", barWidth)
-            .attr("y", d => y(d[0][1]))
-            .attr("height", d => y(d[0][0]) - y(d[0][1]))
-            .attr("fill", d => color(d.key));
+    chart.selectAll("*").remove();
 
-    return stackedSeries;
+    if (chartType === "stacked") {
+        const stackedSeries = d3.stack().keys(keys)(randData);
+        const barWidth = 100;
+        const barX = (width - barWidth) / 2;
+
+        const y = d3.scaleLinear()
+            .domain([0, 100])
+            .range([height - padding, padding]);
+
+        chart.append("g")
+            .attr("transform", `translate(${barX - 10}, 0)`)
+            .call(d3.axisLeft(y));
+
+        chart.selectAll("rect.segment")
+            .data(stackedSeries)
+            .join("rect")
+                .attr("class", "segment")
+                .attr("x", barX)
+                .attr("width", barWidth)
+                .attr("y", d => y(d[0][1]))
+                .attr("height", d => y(d[0][0]) - y(d[0][1]))
+                .attr("fill", d => color(d.key));
+
+    } else if (chartType === "bar") {
+        const entries = keys.map(key => ({ key, value: randData[0][key] }));
+
+        const x = d3.scaleBand()
+            .domain(keys)
+            .range([padding, width - padding])
+            .padding(0.2);
+
+        const y = d3.scaleLinear()
+            .domain([0, d3.max(entries, d => d.value)])
+            .nice()
+            .range([height - padding, padding]);
+
+        chart.append("g")
+            .attr("transform", `translate(0, ${height - padding})`)
+            .call(d3.axisBottom(x));
+
+        chart.append("g")
+            .attr("transform", `translate(${padding}, 0)`)
+            .call(d3.axisLeft(y));
+
+        chart.selectAll("rect.bar")
+            .data(entries)
+            .join("rect")
+                .attr("class", "bar")
+                .attr("x", d => x(d.key))
+                .attr("y", d => y(d.value))
+                .attr("width", x.bandwidth())
+                .attr("height", d => y(0) - y(d.value))
+                .attr("fill", d => color(d.key));
+
+    } else if (chartType === "pie") {
+        const entries = keys.map(key => ({ key, value: randData[0][key] }));
+        const radius = Math.min(width, height) / 2 - padding;
+
+        const pie = d3.pie()
+            .value(d => d.value)
+            .sort(null);
+
+        const arc = d3.arc()
+            .innerRadius(0)
+            .outerRadius(radius);
+
+        const pieGroup = chart.append("g")
+            .attr("transform", `translate(${width / 2}, ${height / 2})`);
+
+        pieGroup.selectAll("path.slice")
+            .data(pie(entries))
+            .join("path")
+                .attr("class", "slice")
+                .attr("d", arc)
+                .attr("fill", d => color(d.data.key))
+                .attr("stroke", "#fff")
+                .attr("stroke-width", 2);
+    }
 }
 
 const numGroups = 5;
+const typeSelect = document.getElementById("chart-type");
 
-document.getElementById("regen-btn").addEventListener("click", () => {
-    genVis(numGroups);
+document.getElementById("regen-button").addEventListener("click", () => {
+    genVis(numGroups, typeSelect.value);
 });
 
-genVis(numGroups);
+typeSelect.addEventListener("change", () => {
+    genVis(numGroups, typeSelect.value);
+});
+
+genVis(numGroups, typeSelect.value);
 </script>
