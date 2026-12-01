@@ -2,7 +2,7 @@
 
 Project link: https://Wjhanlon.github.io/a3-experiment/
 
-For this assignment we were asked to choose three different visualizations and run an experiment to determine how effective each is at displaying data. For the expermient, we chose to use bar charts, stacked bar charts, and pie charts. We decided to use these visualizations because all of them display the same format of data, each to varying degrees of success. Additionally, these visualizations are extremely popular and recognizable. By choosing these three visualizations we can test exactly how much better each of them are.
+For this assignment we were asked to choose three different visualizations and run an experiment to determine how effective each is at displaying data. For the experiment, we chose to use bar charts, stacked bar charts, and pie charts. We decided to use these visualizations because all of them display the same format of data, each to varying degrees of success. Additionally, these visualizations are extremely popular and recognizable. By choosing these three visualizations we can test exactly how much better each of them are.
 
 Each visualization type was chosen at random for each trial. The number of groups in each trial is randomly generated between [5, 10]. All groups add up to 100, with each group value being randomly generated using normalized fair and random weights.
 
