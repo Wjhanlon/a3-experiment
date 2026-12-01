@@ -1,12 +1,16 @@
 <!doctype html>
 <p>
-    Complete all 60 trials in one sitting. Compare the two marked values, enter your percentage estimate, and select Next.
+  Complete all 60 trials in one sitting. Compare the two marked values, enter
+  your percentage estimate, and select Next.
 </p>
 <p>
-    Please avoid refreshing or closing this page during the experiment, as it will clear your responses. At the end, download the CSV and send it to the person who shared this experiment with you.
+  Please avoid refreshing or closing this page during the experiment, as it will
+  clear your responses. At the end, download the CSV and send it to the person
+  who shared this experiment with you.
 </p>
 <div style="margin-bottom: 10px">
   <p id="trial-progress" role="status"></p>
+  <progress id="trial-meter" aria-label="Trials completed" value="0"></progress>
 </div>
 <div id="container"></div>
 
@@ -30,6 +34,12 @@
 </form>
 
 <p id="answer-status" role="status"></p>
+<section id="session-summary" hidden>
+  <h2>Your results</h2>
+  <p>Lower average error means more accurate estimates.</p>
+  <ul id="chart-scores"></ul>
+</section>
+
 <div id="csv-controls" style="margin-top: 10px" hidden>
   <button id="csv-show">Show CSV</button>
   <button id="csv-copy">Copy CSV</button>
@@ -58,6 +68,9 @@
 
   // Randomize at the beginning
   shuffle(trialOrder);
+
+  const trialMeter = document.getElementById("trial-meter");
+  trialMeter.max = trialOrder.length;
 
   function showTrial() {
     // Draw chart type for current trial
@@ -91,10 +104,32 @@
     });
 
     trialIndex++;
+    trialMeter.value = trialIndex;
     if (trialIndex === trialOrder.length) {
       answerForm.hidden = true;
-      document.getElementById("csv-controls").hidden=false;
+      document.getElementById("csv-controls").hidden = false;
       trialProgress.textContent = `All ${trialOrder.length} trials complete. Download your CSV.`;
+
+      const chartNames = {
+        bar: "Regular bar chart",
+        stacked: "Stacked bar chart",
+        pie: "Pie chart",
+      };
+      const rows = recorder.getTrials();
+      const chartScores = document.getElementById("chart-scores");
+
+      for (const [type, name] of Object.entries(chartNames)) {
+        const chartRows = rows.filter((row) => row.Vis === type);
+        const totalError = chartRows.reduce((sum, row) => sum + row.Error, 0);
+        const meanError = totalError / chartRows.length;
+
+        const item = document.createElement("li");
+        item.textContent = `${name} — ${meanError.toFixed(2)} mean log₂ error`;
+        chartScores.append(item);
+      }
+
+      document.getElementById("session-summary").hidden = false;
+
       return;
     }
 
