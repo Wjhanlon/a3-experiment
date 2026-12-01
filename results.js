@@ -18,7 +18,7 @@ export function truePercentOf(a, b) {
   if (larger === 0) {
     throw new Error("truePercentOf: both values are 0, percent is undefined");
   }
-  return Math.round((smaller / larger) * 100);
+  return (smaller / larger) * 100;
 }
 
 export function cmError(reportedPercent, truePercent) {
