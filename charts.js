@@ -116,7 +116,7 @@ export function genVis(numGroups, chartType = "stacked") {
 
     const y = d3
       .scaleLinear()
-      .domain([0, d3.max(entries, (d) => d.value)])
+      .domain([0, 100])
       .nice()
       .range([height - padding, padding]);
 
