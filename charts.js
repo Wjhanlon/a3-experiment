@@ -63,7 +63,9 @@ function drawMarks(parent, points) {
     .attr("fill", markFill);
 }
 
-export function genVis(numGroups, chartType = "stacked") {
+export function genVis(chartType = "stacked") {
+  const numGroups = Math.floor(Math.random() * (10 - 5 + 1)) + 5;
+  
   const randData = genData(numGroups);
   const keys = Object.keys(randData[0]);
   const markedKeys = d3.shuffle(keys.slice()).slice(0, 2);

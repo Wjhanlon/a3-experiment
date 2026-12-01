@@ -39,7 +39,6 @@
   import { initCsvExport } from "./export.js";
   import { shuffle } from "https://cdn.jsdelivr.net/npm/d3@7/+esm";
 
-  const numGroups = 5;
   const trialsPerType = 20;
   const trialOrder = [];
   let trialIndex = 0;
@@ -63,7 +62,7 @@
     const chartType = trialOrder[trialIndex];
 
     // Keep the trial data when next is clicked
-    currentTrial = genVis(numGroups, chartType);
+    currentTrial = genVis(chartType);
 
     // Console log check
     console.log("Current trial:", currentTrial);
