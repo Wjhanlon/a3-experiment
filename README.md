@@ -12,7 +12,7 @@ The following results are stacked from best to worst.
 
 ![Error Chart](./img/master-results.png)
 
-These results make sense, if you think about it. With the bar chart, you can pretty easily compare sizes horizontally. With a stacked bar chart, it's a bit harder since there's a degree of separation and you're not able to compare the height side by side. And finally the pie chart, not only are the sections not necessarily next to one another, but they also can be rotated, which makes it even more difficult to compare.
+These results make sense, if you think about it. With the bar chart, you can pretty easily compare sizes horizontally. With a stacked bar chart, it's a bit harder since there's a degree of separation and you're not able to compare the height side by side. And finally the pie chart, not only are the sections not necessarily next to one another, but they also can be rotated, which makes it even more difficult to compare. This is why pie charts are often accompanied by percentage labels, and bar charts are one of the best tools for very specific visual comparisons. 
 
 ### Bar Chart
 
