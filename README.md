@@ -1,6 +1,6 @@
 # Assignment 3 - Experiment
 
-Team Members: William Hanlon, Jack Hagerty, John Perveiler, Cole Lentini
+Team Members: William Hanlon, Jack Hagerty, John Perveiler, Cole Lentini  
 Project link: https://Wjhanlon.github.io/a3-experiment/
 
 We wanted to see how chart type affects how accurately people can judge the ratio between two values. We chose regular bar charts, stacked bar charts, and pie charts because all three can display the same kind of data while giving viewers different ways to compare values. Additionally, these visualizations are extremely popular and recognizable. By choosing these three visualizations we can test exactly how much better each of them are. We expected the regular bar chart to have the lowest error because its bars start at a shared baseline and can be compared side by side.
