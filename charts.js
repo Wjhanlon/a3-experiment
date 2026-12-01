@@ -1,4 +1,5 @@
 import * as d3 from "https://cdn.jsdelivr.net/npm/d3@7/+esm";
+import { truePercentOf } from "./results.js";
 
 const margin = 20;
 const fullWidth = 800;
@@ -28,7 +29,10 @@ const chart = svg
   .attr("transform", `translate(${margin}, ${margin})`);
 
 export function genData(numGroups, minSize = 2) {
-  const weights = Array.from({ length: numGroups }, () => Math.random() + 0.1);
+  const weights = Array.from(
+    { length: numGroups },
+    () => (1 - Math.random()) ** 2,
+  );
   const weightSum = weights.reduce((sum, w) => sum + w, 0);
 
   const distributable = 100 - numGroups * minSize;
@@ -64,10 +68,15 @@ function drawMarks(parent, points) {
 }
 
 export function genVis(numGroups, chartType = "stacked") {
-  const randData = genData(numGroups);
-  const keys = Object.keys(randData[0]);
-  const markedKeys = d3.shuffle(keys.slice()).slice(0, 2);
-  const markedValues = markedKeys.map((key) => randData[0][key]);
+  let randData, keys, markedKeys, markedValues, truePercent;
+
+  do {
+    randData = genData(numGroups);
+    keys = Object.keys(randData[0]);
+    markedKeys = d3.shuffle(keys.slice()).slice(0, 2);
+    markedValues = markedKeys.map((key) => randData[0][key]);
+    truePercent = truePercentOf(...markedValues);
+  } while (truePercent < 5 || truePercent > 95);
 
   chart.selectAll("*").remove();
 
