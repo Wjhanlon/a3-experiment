@@ -25,3 +25,9 @@ These results make sense, if you think about it. With the bar chart, you can pre
 ### Pie Chart
 
 ![Pie Chart](./img/pie-chart.png)
+
+### Technical Achievements
+- 
+
+### Design Achievements
+- 
